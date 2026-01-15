@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>GREEN-API Test Task</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        h2 {
+            margin-bottom: 10px;
+        }
+        .row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        input, textarea, button {
+            width: 100%;
+            padding: 8px;
+            font-size: 14px;
+        }
+        textarea {
+            height: 180px;
+            resize: none;
+        }
+        button {
+            cursor: pointer;
+        }
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .readonly {
+            background: #eee;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>GREEN-API Test Page</h2>
+
+    <div class="row">
+        <input id="idInstance" placeholder="idInstance">
+        <input id="apiToken" placeholder="ApiTokenInstance">
+    </div>
+
+    <div class="row">
+        <input id="chatId" placeholder="Chat ID (пример: 77071234567@c.us)">
+    </div>
+
+    <div class="row">
+        <input id="message" placeholder="Сообщение">
+    </div>
+
+    <div class="row">
+        <input id="fileUrl" placeholder="URL файла (для sendFileByUrl)">
+    </div>
+
+    <div class="buttons">
+        <button onclick="getSettings()">getSettings</button>
+        <button onclick="getState()">getStateInstance</button>
+        <button onclick="sendMessage()">sendMessage</button>
+        <button onclick="sendFile()">sendFileByUrl</button>
+    </div>
+
+    <textarea id="response" class="readonly" readonly
+              placeholder="Ответ API будет отображаться здесь"></textarea>
+</div>
+
+<script>
+    function getBaseUrl() {
+        const id = document.getElementById('idInstance').value;
+        const token = document.getElementById('apiToken').value;
+        return `https://api.green-api.com/waInstance${id}`;
+    }
+
+    function showResponse(data) {
+        document.getElementById('response').value =
+            JSON.stringify(data, null, 2);
+    }
+
+    async function getSettings() {
+        const token = apiToken.value;
+        const url = `${getBaseUrl()}/getSettings/${token}`;
+        const res = await fetch(url);
+        showResponse(await res.json());
+    }
+
+    async function getState() {
+        const token = apiToken.value;
+        const url = `${getBaseUrl()}/getStateInstance/${token}`;
+        const res = await fetch(url);
+        showResponse(await res.json());
+    }
+
+    async function sendMessage() {
+        const token = apiToken.value;
+        const url = `${getBaseUrl()}/sendMessage/${token}`;
+
+        const body = {
+            chatId: chatId.value,
+            message: message.value
+        };
+
+        const res = await fetch(url, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(body)
+        });
+
+        showResponse(await res.json());
+    }
+
+    async function sendFile() {
+        const token = apiToken.value;
+        const url = `${getBaseUrl()}/sendFileByUrl/${token}`;
+
+        const body = {
+            chatId: chatId.value,
+            urlFile: fileUrl.value,
+            fileName: "file"
+        };
+
+        const res = await fetch(url, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(body)
+        });
+
+        showResponse(await res.json());
+    }
+</script>
+
+</body>
+</html>
